@@ -1,0 +1,112 @@
+<div class="glass rounded-2xl p-6 glow-blue">
+  <!-- Chat Header -->
+  <div
+    class="flex items-center justify-between mb-6 pb-4 border-b border-slate-600/50"
+  >
+    <div class="flex items-center gap-3">
+      <div
+        class="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center text-white font-bold text-lg"
+      >
+        씨
+      </div>
+      <div>
+        <div class="font-bold">씨맥이 알려주는 코딩</div>
+        <div class="flex items-center gap-1 text-xs text-slate-400">
+          <span class="w-2 h-2 bg-green-500 rounded-full"></span>온라인
+        </div>
+      </div>
+    </div>
+    <button
+      id="resetBtn"
+      class="text-slate-400 hover:text-blue-400 transition text-xl"
+    >
+      ⟳
+    </button>
+  </div>
+
+  <!-- Tabs -->
+  <div
+    class="flex gap-6 mb-6 border-b border-slate-600/50 pb-4 text-sm"
+  >
+    <button class="tab-active font-bold">채팅</button>
+    <button class="tab-inactive opacity-50 cursor-not-allowed">
+      노트
+    </button>
+    <button class="tab-inactive opacity-50 cursor-not-allowed">
+      코드
+    </button>
+  </div>
+
+  <!-- Chat Messages -->
+  <div
+    id="messageContainer"
+    class="space-y-4 mb-6 max-h-96 overflow-y-auto chat-scroll pr-2"
+  >
+    <!-- Initial example messages (will be kept on reset) -->
+    <div class="flex justify-end message">
+      <div
+        class="bg-blue-600/40 border border-blue-500/30 rounded-2xl px-4 py-3 max-w-xs"
+      >
+        <p class="text-sm">
+          JS에서 배열의 중복을 제거하는 가장 간단한 방법이 뭐야?
+        </p>
+      </div>
+    </div>
+
+    <div class="flex justify-start message">
+      <div
+        class="bg-slate-700/40 border border-slate-600/50 rounded-2xl px-4 py-3 max-w-2xl"
+      >
+        <p class="text-sm mb-3">
+          Set을 사용하면 간단하게 중복을 제거할 수 있어요!
+        </p>
+        <div class="code-block">
+          const arr = [1, 2, 2, 3, 4, 4, 5]; const unique = [...new
+          Set(arr)]; // [1, 2, 3, 4, 5]
+        </div>
+      </div>
+    </div>
+
+    <div class="flex justify-center gap-2 mt-6">
+      <button
+        onclick="sendMessage('더 효율적인 방법은?')"
+        class="px-4 py-2 rounded-full border border-slate-600/50 text-xs hover:border-blue-500 hover:bg-blue-500/10 transition"
+      >
+        더 효율적인 방법은?
+      </button>
+      <button
+        onclick="sendMessage('객체 배열은 어떻게?')"
+        class="px-4 py-2 rounded-full border border-slate-600/50 text-xs hover:border-blue-500 hover:bg-blue-500/10 transition"
+      >
+        객체 배열은 어떻게?
+      </button>
+      <button
+        onclick="sendMessage('실전 예제 보여줘')"
+        class="px-4 py-2 rounded-full border border-slate-600/50 text-xs hover:border-blue-500 hover:bg-blue-500/10 transition"
+      >
+        실전 예제 보여줘
+      </button>
+    </div>
+  </div>
+
+  <!-- 모델 선택 / 파라미터 조절 패널 -->
+  {% include "partials/_model_controls.html" %}
+
+  <!-- Input Area -->
+  <div class="flex gap-2">
+    <input
+      id="messageInput"
+      type="text"
+      placeholder="질문을 입력하고 엔터를 누르세요..."
+      class="flex-1 bg-slate-900/50 border border-slate-600/50 rounded-lg px-4 py-3 text-white placeholder-slate-500 outline-none focus:border-blue-500 transition"
+      onkeypress="if (event.key === 'Enter') sendMessage();"
+    />
+    <button
+      id="sendBtn"
+      onclick="sendMessage()"
+      class="btn-primary text-white px-6 py-3 rounded-lg font-bold"
+    >
+      전송
+    </button>
+  </div>
+</div>

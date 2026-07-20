@@ -1,0 +1,31 @@
+<!-- 실습 P02: 모델 플레이그라운드 - 학습 목표 + 모델 비교표 -->
+<div class="glass rounded-2xl p-6 mb-6 border border-cyan-500/20">
+  <h3 class="font-bold mb-3 text-cyan-300">📚 학습 목표</h3>
+  <ul class="text-sm text-slate-300 list-disc list-inside space-y-1 mb-4">
+    <li>모델별 특성 차이 체감 (속도/품질/비용)</li>
+    <li>temperature/max_tokens 파라미터가 응답에 미치는 영향 실험</li>
+    <li>토큰 사용량과 응답 시간을 확인하며 API 비용 감각 익히기</li>
+  </ul>
+  <div class="overflow-x-auto">
+    <table class="w-full text-xs text-left text-slate-300">
+      <thead>
+        <tr class="border-b border-slate-600/50 text-slate-400">
+          <th class="py-2 pr-2">모델</th>
+          <th class="py-2 pr-2">속도</th>
+          <th class="py-2 pr-2">비용</th>
+          <th class="py-2">적합한 작업</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for key, m in models.items() %}
+        <tr class="border-b border-slate-700/30">
+          <td class="py-2 pr-2 font-medium text-cyan-300">{{ m.label }}</td>
+          <td class="py-2 pr-2">{{ m.speed }}</td>
+          <td class="py-2 pr-2">{{ m.cost }}</td>
+          <td class="py-2">{{ m.suited }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>

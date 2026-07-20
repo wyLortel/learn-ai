@@ -1,0 +1,216 @@
+<script>
+  // Session Management
+  let sessionId = localStorage.getItem('sessionId');
+  if (!sessionId) {
+    sessionId = crypto.randomUUID();
+    localStorage.setItem('sessionId', sessionId);
+  }
+
+  let isSending = false;
+
+  // 실습 P02: temperature 슬라이더가 움직일 때마다 값 표시 갱신
+  document.getElementById('temperatureSlider').addEventListener('input', (e) => {
+    document.getElementById('temperatureValue').textContent = parseFloat(e.target.value).toFixed(1);
+  });
+
+  // Format code blocks in text
+  function formatMessage(text) {
+    return text.replace(/```(.*?)```/gs, (match, code) => {
+      const trimmed = code.trim();
+      return `<codeblock>${trimmed}</codeblock>`;
+    });
+  }
+
+  function createMessageElement(content, isUser) {
+    const div = document.createElement('div');
+    div.className = `flex ${isUser ? 'justify-end' : 'justify-start'} message`;
+
+    const bubble = document.createElement('div');
+    bubble.className = `rounded-2xl px-4 py-3 max-w-2xl ${
+      isUser
+        ? 'bg-blue-600/40 border border-blue-500/30'
+        : 'bg-slate-700/40 border border-slate-600/50'
+    }`;
+
+    // Process content for code blocks
+    const parts = content.split(/(<codeblock>[\s\S]*?<\/codeblock>)/);
+
+    parts.forEach((part) => {
+      if (part.startsWith('<codeblock>')) {
+        const code = part.replace(/<\/?codeblock>/g, '');
+        const pre = document.createElement('pre');
+        pre.className = 'code-block mt-2';
+        pre.textContent = code;
+        bubble.appendChild(pre);
+      } else if (part.trim()) {
+        const p = document.createElement('p');
+        p.className = 'text-sm';
+        p.textContent = part;
+        bubble.appendChild(p);
+      }
+    });
+
+    div.appendChild(bubble);
+    return div;
+  }
+
+  async function sendMessage(text = null) {
+    if (isSending) return;
+
+    const input = document.getElementById('messageInput');
+    const message = text || input.value.trim();
+
+    if (!message) return;
+
+    isSending = true;
+    const sendBtn = document.getElementById('sendBtn');
+    sendBtn.disabled = true;
+    sendBtn.opacity = '50%';
+
+    input.value = '';
+    input.disabled = true;
+
+    const container = document.getElementById('messageContainer');
+
+    // Add user message
+    container.appendChild(createMessageElement(message, true));
+
+    // Add assistant message bubble (will stream)
+    const assistantDiv = document.createElement('div');
+    assistantDiv.className = 'flex justify-start message';
+    const assistantBubble = document.createElement('div');
+    assistantBubble.className =
+      'bg-slate-700/40 border border-slate-600/50 rounded-2xl px-4 py-3 max-w-2xl text-sm';
+    assistantBubble.id = 'streaming-response';
+    assistantDiv.appendChild(assistantBubble);
+    container.appendChild(assistantDiv);
+
+    container.scrollTop = container.scrollHeight;
+
+    try {
+      // 실습 P02: 모델/온도/최대토큰을 요청에 포함
+      const modelKey = document.getElementById('modelSelect').value;
+      const temperature = parseFloat(document.getElementById('temperatureSlider').value);
+      const maxTokens = parseInt(document.getElementById('maxTokensInput').value, 10);
+
+      const response = await fetch('/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message, session_id: sessionId, model: modelKey, temperature, max_tokens: maxTokens }),
+      });
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let fullResponse = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        const chunk = decoder.decode(value);
+        const lines = chunk.split('\n');
+
+        for (const line of lines) {
+          if (line.startsWith('data: ')) {
+            try {
+              const data = JSON.parse(line.slice(6));
+              if (data.text) {
+                fullResponse += data.text;
+                const formatted = formatMessage(fullResponse);
+                assistantBubble.innerHTML = '';
+
+                const parts = formatted.split(
+                  /(<codeblock>[\s\S]*?<\/codeblock>)/,
+                );
+                parts.forEach((part) => {
+                  if (part.startsWith('<codeblock>')) {
+                    const code = part.replace(/<\/?codeblock>/g, '');
+                    const pre = document.createElement('pre');
+                    pre.className = 'code-block mt-2';
+                    pre.textContent = code;
+                    assistantBubble.appendChild(pre);
+                  } else if (part.trim()) {
+                    const p = document.createElement('p');
+                    p.textContent = part;
+                    assistantBubble.appendChild(p);
+                  }
+                });
+
+                container.scrollTop = container.scrollHeight;
+              }
+              // 실습 P02: done 신호가 오면 elapsed/토큰 정보 표시
+              else if (data.done) {
+                const metaDiv = document.createElement('div');
+                metaDiv.className = 'text-xs text-slate-400 mt-2 border-t border-slate-600/30 pt-2';
+                metaDiv.textContent = `⏱ ${data.elapsed}s · 입력 ${data.input_tokens} / 출력 ${data.output_tokens} 토큰`;
+                assistantBubble.appendChild(metaDiv);
+              }
+            } catch (e) {}
+          }
+        }
+      }
+    } catch (error) {
+      assistantBubble.textContent =
+        '오류가 발생했습니다. 다시 시도해주세요.';
+      console.error(error);
+    }
+
+    isSending = false;
+    input.disabled = false;
+    sendBtn.disabled = false;
+    input.focus();
+  }
+
+
+  // Reset button
+  document
+    .getElementById('resetBtn')
+    .addEventListener('click', async () => {
+      try {
+        // 실습 P02: 현재 선택된 모델의 대화만 리셋
+        const modelKey = document.getElementById('modelSelect').value;
+        await fetch('/reset', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ session_id: sessionId, persona: 'cvmax', model: modelKey }),
+        });
+
+        const container = document.getElementById('messageContainer');
+        container.innerHTML = `
+                <div class="flex justify-end message">
+                    <div class="bg-blue-600/40 border border-blue-500/30 rounded-2xl px-4 py-3 max-w-xs">
+                        <p class="text-sm">JS에서 배열의 중복을 제거하는 가장 간단한 방법이 뭐야?</p>
+                    </div>
+                </div>
+
+                <div class="flex justify-start message">
+                    <div class="bg-slate-700/40 border border-slate-600/50 rounded-2xl px-4 py-3 max-w-2xl">
+                        <p class="text-sm mb-3">Set을 사용하면 간단하게 중복을 제거할 수 있어요!</p>
+                        <div class="code-block">const arr = [1, 2, 2, 3, 4, 4, 5];
+const unique = [...new Set(arr)];
+// [1, 2, 3, 4, 5]</div>
+                    </div>
+                </div>
+
+                <div class="flex justify-center gap-2 mt-6">
+                    <button onclick="sendMessage('더 효율적인 방법은?')" class="px-4 py-2 rounded-full border border-slate-600/50 text-xs hover:border-blue-500 hover:bg-blue-500/10 transition">
+                        더 효율적인 방법은?
+                    </button>
+                    <button onclick="sendMessage('객체 배열은 어떻게?')" class="px-4 py-2 rounded-full border border-slate-600/50 text-xs hover:border-blue-500 hover:bg-blue-500/10 transition">
+                        객체 배열은 어떻게?
+                    </button>
+                    <button onclick="sendMessage('실전 예제 보여줘')" class="px-4 py-2 rounded-full border border-slate-600/50 text-xs hover:border-blue-500 hover:bg-blue-500/10 transition">
+                        실전 예제 보여줘
+                    </button>
+                </div>
+            `;
+
+        // 실습 P02: 파라미터도 기본값으로 되돌리기 (모델 선택은 유지)
+        document.getElementById('temperatureSlider').value = 1;
+        document.getElementById('temperatureValue').textContent = '1.0';
+        document.getElementById('maxTokensInput').value = 1024;
+      } catch (error) {
+        console.error('Reset failed:', error);
+      }
+    });
+</script>

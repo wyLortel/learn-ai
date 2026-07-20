@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>씨맥이 알려주는 코딩 강의 - 페르소나 채팅</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css"
+      rel="stylesheet"
+    />
+
+    {% include "partials/_head_styles.html" %}
+  </head>
+  <body class="min-h-screen">
+    {% include "partials/_nav.html" %}
+    {% include "partials/_hero.html" %}
+
+    <!-- Chat Section -->
+    <section id="chat-section" class="py-20 px-4 sm:px-6 lg:px-8 scroll-mt-20">
+      <div class="max-w-4xl mx-auto">
+        {% include "partials/_learning_goals.html" %}
+        {% include "partials/_chat_widget.html" %}
+      </div>
+    </section>
+
+    {% include "partials/_features.html" %}
+    {% include "partials/_scripts.html" %}
+  </body>
+</html>

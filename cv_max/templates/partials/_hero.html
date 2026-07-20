@@ -1,0 +1,116 @@
+<!-- Hero Section -->
+<section id="intro" class="pt-32 pb-16 px-4 sm:px-6 lg:px-8">
+  <div
+    class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-12 items-center"
+  >
+    <!-- Left Content -->
+    <div>
+      <div
+        class="inline-block mb-6 px-4 py-2 rounded-full border border-blue-500/30 bg-blue-500/10"
+      >
+        <span class="text-sm text-blue-300"
+          >⚡ AI 페르소나 튜터 '씨맥'과 1:1 채팅하며 성장하세요</span
+        >
+      </div>
+
+      <h1 class="text-5xl md:text-6xl font-bold mb-6 leading-tight">
+        막히는 코딩,<br />
+        <span class="gradient-text-blue">씨맥</span>에게 바로 물어보세요
+      </h1>
+
+      <p class="text-lg text-slate-300 mb-8">
+        페르소나 채팅으로 배우는 쉽고 재밌는 코딩 강의
+      </p>
+
+      <div class="flex gap-4">
+        <button
+          onclick="
+            document
+              .getElementById('chat-section')
+              .scrollIntoView({ behavior: 'smooth' })
+          "
+          class="btn-primary text-white px-8 py-3 rounded-lg font-bold flex items-center gap-2 glow-blue"
+        >
+          무료로 시작하기 →
+        </button>
+      </div>
+
+      <div class="mt-8 flex gap-6 text-sm">
+        <div>⏱️ <span class="text-slate-300">24시간 질문 가능</span></div>
+        <div>📚 <span class="text-slate-300">맞춤형 학습 가이드</span></div>
+        <div>✅ <span class="text-slate-300">실전 문제 풀이</span></div>
+      </div>
+    </div>
+
+    <!-- Right Hero Image + Chat Card Preview -->
+    <div class="flex flex-col items-center lg:items-start gap-4">
+      <!-- Glow Background Circle -->
+      <div
+        class="absolute inset-0 rounded-full bg-gradient-to-r from-blue-600/30 to-cyan-600/20 blur-3xl opacity-30"
+        style="width: 400px; height: 400px"
+      ></div>
+
+      <!-- Hero Image -->
+      <img
+        src="https://i.namu.wiki/i/IL620mvhqMwbkhxnx6tlZivIaOt6L8Ccc22khbFZIfUU5F-psw0FPY21mV61PxsLmzoTLioC5cvVlVgnk2G8QORUmVF8XxcjgV84UtSJgTiBjXy1yRl8tJS7BtMY6L56RlCE5a7o-xsZgdHGOJDjdw.webp"
+        alt="씨맥"
+        class="relative z-10 rounded-3xl w-full max-w-sm lg:max-w-md h-96 shadow-2xl"
+      />
+
+      <!-- Chat Card Preview (below image) -->
+      <div
+        class="w-full max-w-sm lg:max-w-md glass rounded-2xl p-4 glow-blue shadow-2xl hidden lg:block"
+      >
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-2">
+            <div
+              class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center text-white font-bold text-sm"
+            >
+              씨
+            </div>
+            <div>
+              <div class="font-bold text-sm">씨맥이 알려주는 코딩</div>
+              <div class="flex items-center gap-1 text-xs text-slate-400">
+                <span class="w-2 h-2 bg-green-500 rounded-full"></span>온라인
+              </div>
+            </div>
+          </div>
+          <button class="text-slate-400 hover:text-blue-400 transition">
+            ⟳
+          </button>
+        </div>
+
+        <div class="border-b border-slate-600/50 mb-3 flex gap-3 text-xs">
+          <button class="pb-2 tab-active font-medium">채팅</button>
+          <button class="pb-2 tab-inactive">노트</button>
+          <button class="pb-2 tab-inactive">코드</button>
+        </div>
+
+        <div class="space-y-2 mb-3 text-sm max-h-40 overflow-y-auto">
+          <div class="flex justify-end">
+            <div
+              class="bg-blue-600/40 border border-blue-500/30 rounded-lg px-3 py-2 max-w-xs text-right"
+            >
+              배열의 중복을 제거하는 간단한 방법?
+            </div>
+          </div>
+          <div class="flex justify-start">
+            <div
+              class="bg-slate-700/40 border border-slate-600/50 rounded-lg px-3 py-2 max-w-xs"
+            >
+              Set을 사용하면 간단해요!
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-black/30 rounded-lg p-2">
+          <input
+            type="text"
+            placeholder="메시지를 입력하세요..."
+            class="w-full bg-transparent text-white text-xs placeholder-slate-500 outline-none"
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
